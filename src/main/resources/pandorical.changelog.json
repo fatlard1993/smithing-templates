@@ -4,6 +4,9 @@
     "A trimmed tool shows its pattern as an inlay in the colour of the material. A trim makes what it is on last longer, and a gold one keeps piglins calm."
   ],
   "versions": {
+    "1.0.6": [
+      "Emerald and quartz spears take trims, with Emerald Tools and Quartz Tools 2.3.0 or newer."
+    ],
     "1.0.5": [
       "Describes itself in one short line of what it adds."
     ],
