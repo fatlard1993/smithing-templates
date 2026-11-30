@@ -74,6 +74,14 @@
     {
       "id": "quartz-tools-justfatlard:quartz_hoe",
       "required": false
+    },
+    {
+      "id": "emerald-tools-justfatlard:emerald_spear",
+      "required": false
+    },
+    {
+      "id": "quartz-tools-justfatlard:quartz_spear",
+      "required": false
     }
   ]
 }
