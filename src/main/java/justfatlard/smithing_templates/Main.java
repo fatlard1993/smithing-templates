@@ -2,6 +2,8 @@ package justfatlard.smithing_templates;
 
 import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Armor trim templates become smithing templates for tools, elytra and shields too: a sword, pickaxe, axe,
@@ -17,6 +19,7 @@ import net.fabricmc.api.ModInitializer;
  */
 public class Main implements ModInitializer {
 	public static final String MOD_ID = "smithing-templates-justfatlard";
+	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
 	public void onInitialize() {
@@ -24,6 +27,6 @@ public class Main implements ModInitializer {
 			PandoricalApi.content().registerModAssets(MOD_ID);
 		}
 
-		System.out.println("[" + MOD_ID + "] Loaded (server-side with Pandorical)");
+		LOGGER.info("Loaded (server-side with Pandorical)");
 	}
 }
