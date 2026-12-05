@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "smithing-templates-justfatlard:trim_inlays/elytra/ward_0",
+    "layer1": "smithing-templates-justfatlard:trim_inlays/elytra/ward_1",
+    "layer2": "smithing-templates-justfatlard:trim_inlays/elytra/ward_2",
+    "layer3": "smithing-templates-justfatlard:trim_inlays/elytra/ward_6"
+  }
+}

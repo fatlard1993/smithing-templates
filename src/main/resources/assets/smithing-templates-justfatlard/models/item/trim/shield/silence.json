@@ -1,0 +1,157 @@
+{
+  "parent": "minecraft:item/shield",
+  "textures": {
+    "shade0": "smithing-templates-justfatlard:trim_inlays/shield/silence_0",
+    "shade1": "smithing-templates-justfatlard:trim_inlays/shield/silence_1",
+    "shade2": "smithing-templates-justfatlard:trim_inlays/shield/silence_2",
+    "shade3": "smithing-templates-justfatlard:trim_inlays/shield/silence_3",
+    "shade4": "smithing-templates-justfatlard:trim_inlays/shield/silence_4",
+    "shade5": "smithing-templates-justfatlard:trim_inlays/shield/silence_5"
+  },
+  "elements": [
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade1",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade2",
+          "tintindex": 2
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade3",
+          "tintindex": 3
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade4",
+          "tintindex": 4
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade5",
+          "tintindex": 5
+        }
+      }
+    }
+  ]
+}

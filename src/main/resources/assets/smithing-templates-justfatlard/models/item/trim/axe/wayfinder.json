@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "smithing-templates-justfatlard:trim_inlays/axe/wayfinder_0",
+    "layer1": "smithing-templates-justfatlard:trim_inlays/axe/wayfinder_1",
+    "layer2": "smithing-templates-justfatlard:trim_inlays/axe/wayfinder_2"
+  }
+}

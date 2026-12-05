@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "textures": {
+    "layer0": "smithing-templates-justfatlard:trim_inlays/crossbow/tide_1",
+    "layer1": "smithing-templates-justfatlard:trim_inlays/crossbow/tide_2"
+  }
+}

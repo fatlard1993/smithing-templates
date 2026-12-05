@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:item/shield_blocking",
+  "textures": {
+    "shade0": "smithing-templates-justfatlard:trim_inlays/shield/coast_0",
+    "shade1": "smithing-templates-justfatlard:trim_inlays/shield/coast_1",
+    "shade2": "smithing-templates-justfatlard:trim_inlays/shield/coast_2",
+    "shade3": "smithing-templates-justfatlard:trim_inlays/shield/coast_3"
+  },
+  "elements": [
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade1",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade2",
+          "tintindex": 2
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        -11,
+        -2.1
+      ],
+      "to": [
+        6,
+        11,
+        -2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            11,
+            0,
+            0
+          ],
+          "texture": "#shade3",
+          "tintindex": 3
+        }
+      }
+    }
+  ]
+}

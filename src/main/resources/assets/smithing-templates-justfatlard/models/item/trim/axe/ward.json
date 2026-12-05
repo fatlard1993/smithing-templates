@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "smithing-templates-justfatlard:trim_inlays/axe/ward_0",
+    "layer1": "smithing-templates-justfatlard:trim_inlays/axe/ward_1",
+    "layer2": "smithing-templates-justfatlard:trim_inlays/axe/ward_2",
+    "layer3": "smithing-templates-justfatlard:trim_inlays/axe/ward_6"
+  }
+}
