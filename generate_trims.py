@@ -7,10 +7,15 @@ Vanilla is the source of truth for what exists. The patterns come from its own
 armor trim recipes, the colours from its own trim palettes, the tools from its
 own tool tags, and each tool's item definition is vanilla's with the trim
 layered on top. All this script adds is the art in art/: one inlay per pattern per
-kind of tool, drawn once over the silhouette every tool of that kind shares and
-recoloured per material by the game's paletted atlas, so a tool's icon shows which
-pattern it carries. A shield's face and a worn elytra's wings take vanilla's own
-worn trim for the pattern instead.
+kind of tool, drawn once over the silhouette every tool of that kind shares, so a
+tool's icon shows which pattern it carries. A shield's face and a worn elytra's
+wings take vanilla's own worn trim for the pattern instead.
+
+Each inlay is one model, whatever the material: one white mask per shade, each its
+own layer, tinted at draw time with the material palette's colour for that shade.
+White times the tint is the tint, so it draws exactly the pixels vanilla's paletted
+atlas would have, and the game bakes one model per tool and pattern rather than one
+per tool, pattern and material.
 
 A pattern vanilla adds that has no art stops the script rather than shipping a
 trim with nothing drawn on it.
@@ -291,6 +296,13 @@ TIER_PALETTE = {
 # vanilla's own armor trim icons are drawn in.
 SHADES = {"W": 0, "H": 1, "M": 2, "D": 6}
 
+# An item/generated model reads at most this many layers, and stops at the first one missing.
+GENERATED_LAYERS = 5
+
+# A mask: the pixels of one shade, white, so the tint laid on them is the colour drawn.
+WHITE = (255, 255, 255, 255)
+CLEAR = (0, 0, 0, 0)
+
 
 def read_art(kind):
     """Drawing name to its sixteen rows of sixteen, from art/<kind>.txt."""
@@ -346,12 +358,18 @@ def tools(kind):
     return [item for item in source if not path_of(item).startswith(("wooden_", "stone_"))]
 
 
-def overlay_texture(kind, pattern):
-    return "%s:trims/items/%s/%s" % (MOD_ID, kind, path_of(pattern))
+# The masks' own folder, so the items atlas takes them by directory without also taking
+# vanilla's armor trim icons from trims/items.
+INLAYS = "trim_inlays"
 
 
-def overlay_model(kind, palette, pattern):
-    return "%s:item/trim/%s/%s_%s" % (MOD_ID, kind, path_of(pattern), palette)
+def mask_texture(kind, pattern, shade):
+    """One shade of one inlay, named for its index in trim_base."""
+    return "%s:%s/%s/%s_%d" % (MOD_ID, INLAYS, kind, path_of(pattern), shade)
+
+
+def overlay_model(kind, pattern):
+    return "%s:item/trim/%s/%s" % (MOD_ID, kind, path_of(pattern))
 
 
 def flat_models(tool):
@@ -390,32 +408,77 @@ def check_fits(kind, drawings, silhouettes):
                         sys.exit("%s/%s paints over what moves on %s at %d,%d" % (kind, path_of(pattern), tool, x, y))
 
 
-def write_overlays(kind, drawings, base):
-    for pattern, rows in drawings.items():
-        pixels = [[base[SHADES[c]] if c != "." else (0, 0, 0, 0) for c in line] for line in rows]
-        write_png(os.path.join(ASSETS, "textures", path_of(overlay_texture(kind, pattern)) + ".png"), pixels)
+def write_masks(kind, pattern, shades_of_pixels):
+    """One white mask per shade the drawing uses, from rows of trim_base indexes (None where
+    bare). Returns the shades lightest first: the order of the model's layers and of the
+    tints laid on them."""
+    shades = sorted({s for row in shades_of_pixels for s in row if s is not None})
+    for shade in shades:
+        pixels = [[WHITE if s == shade else CLEAR for s in row] for row in shades_of_pixels]
+        write_png(os.path.join(ASSETS, "textures", path_of(mask_texture(kind, pattern, shade)) + ".png"), pixels)
+    return shades
 
 
-def write_models(kind, patterns, permutations, tool_ids):
+def write_overlays(kind, drawings):
+    """Pattern to the shades its inlay is drawn in, for the layers and the tints."""
+    return {pattern: write_masks(kind, pattern, [[SHADES[c] if c != "." else None for c in line] for line in rows])
+            for pattern, rows in drawings.items()}
+
+
+def parent_layers(model):
+    """The layers a model's parents already give it: an overlay that leaves out a layer one
+    of them sets would draw that layer, the tool itself, tinted, over the tool."""
+    found = set()
+    while model and not model.startswith("builtin/"):
+        data = jar_json("assets/minecraft/models/%s.json" % path_of(model))
+        found |= {k for k in data.get("textures", {}) if k.startswith("layer")}
+        model = data.get("parent")
+    return found
+
+
+def write_models(kind, layers, tool_ids):
     """Each overlay is held the way its tool's own model is, so the two stay lined
     up in the hand: a sword is handheld, an elytra is not. A bow's own model says how
-    it is held, so its overlay is parented on the bow itself."""
+    it is held, so its overlay is parented on the bow itself, and every layer the bow
+    sets is set again here."""
     flat = flat_models(tool_ids[0])[0]
     model = jar_json("assets/minecraft/models/%s.json" % path_of(flat))
     parent = flat if "display" in model else model["parent"]
-    for pattern in patterns:
-        for palette in permutations:
-            write_json(os.path.join(ASSETS, "models", path_of(overlay_model(kind, palette, pattern)) + ".json"), {
-                "parent": parent,
-                "textures": {"layer0": "%s_%s" % (overlay_texture(kind, pattern), palette)},
-            })
+    inherited = parent_layers(parent)
+    for pattern, shades in layers.items():
+        if len(shades) > GENERATED_LAYERS:
+            sys.exit("%s/%s is drawn in %d shades; a model takes %d layers" % (kind, path_of(pattern), len(shades), GENERATED_LAYERS))
+        textures = {"layer%d" % n: mask_texture(kind, pattern, shade) for n, shade in enumerate(shades)}
+        if inherited - set(textures):
+            sys.exit("%s/%s leaves %s of %s showing" % (kind, path_of(pattern), ", ".join(sorted(inherited - set(textures))), parent))
+        write_json(os.path.join(ASSETS, "models", path_of(overlay_model(kind, pattern)) + ".json"), {
+            "parent": parent,
+            "textures": textures,
+        })
 
 
-def palette_for(palette, darker, permutations):
+def palette_colours(permutations):
+    """Palette name to its colours, one per trim_base shade, as the tints that stand in for
+    the paletted atlas. A tint is opaque, so a palette that is not cannot be matched by one."""
+    colours = {}
+    for name, texture in sorted(permutations.items()):
+        row = decode_png(jar_read("assets/minecraft/textures/palettes/%s.png" % path_of(texture)))[0]
+        if any(px[3] != 255 for px in row):
+            sys.exit("the %s trim palette is not opaque; a tint cannot draw it" % name)
+        colours[name] = [(r << 16) | (g << 8) | b for r, g, b, _ in row]
+    return colours
+
+
+def palette_for(palette, darker, colours):
     """A tool in the trim of its own metal takes the darker shade, as armor does."""
-    if palette == darker and palette + "_darker" in permutations:
+    if palette == darker and palette + "_darker" in colours:
         return palette + "_darker"
     return palette
+
+
+def tints(colours, shades):
+    """One tint per layer, each the palette's colour for the shade that layer masks."""
+    return [{"type": "minecraft:constant", "value": colours[shade]} for shade in shades]
 
 
 def trimmed(leaf, select):
@@ -423,16 +486,18 @@ def trimmed(leaf, select):
     return {"type": "minecraft:composite", "models": [leaf, dict(select, fallback={"type": "minecraft:empty"})]}
 
 
-def by_pattern(kind, patterns, permutations, material_palettes, darker=None):
-    """The pattern picks the drawing and the material its colour."""
+def by_pattern(kind, layers, colours, material_palettes, darker=None):
+    """The pattern picks the drawing and the material its colour: every material names
+    the same model and lays its own palette's colours on its layers."""
     return {
         "type": "minecraft:select",
         "property": "minecraft:component",
         "component": "minecraft:trim",
         "cases": [{"when": {"material": material, "pattern": pattern},
                    "model": {"type": "minecraft:model",
-                             "model": overlay_model(kind, palette_for(palette, darker, permutations), pattern)}}
-                  for pattern in patterns for material, palette in sorted(material_palettes.items())],
+                             "model": overlay_model(kind, pattern),
+                             "tints": tints(colours[palette_for(palette, darker, colours)], shades)}}
+                  for pattern, shades in layers.items() for material, palette in sorted(material_palettes.items())],
     }
 
 
@@ -479,7 +544,7 @@ def undress(node):
     return {k: undress(v) for k, v in node.items()}
 
 
-def write_item_definitions(kind, patterns, permutations, material_palettes, tool_ids):
+def write_item_definitions(kind, layers, colours, material_palettes, tool_ids):
     """Vanilla's own definition for each tool, with the trim drawn over it. A tool
     with no trim draws nothing on top and looks exactly as it always has."""
     for tool in tool_ids:
@@ -490,19 +555,19 @@ def write_item_definitions(kind, patterns, permutations, material_palettes, tool
         if missing:
             sys.exit("%s's item definition never uses %s" % (tool, ", ".join(sorted(missing))))
         dressed = dress(definition, uses(flat_models(tool)),
-            lambda leaf: trimmed(leaf, by_pattern(kind, patterns, permutations, material_palettes, darker)))
+            lambda leaf: trimmed(leaf, by_pattern(kind, layers, colours, material_palettes, darker)))
         write_definition(os.path.join(RESOURCES, "assets/minecraft/items/%s.json" % name), dressed)
 
 
-def write_atlas(textures, palette_key, permutations):
-    """Atlas sources from every pack are merged, so this adds the tool sprites
-    beside vanilla's own rather than replacing its list."""
+def write_atlas():
+    """Atlas sources from every pack are merged, so this adds the masks beside vanilla's
+    own sprites rather than replacing its list. The masks are taken as they are: their
+    colour is the tint's, laid on as they are drawn, not one sprite per material."""
     write_json(os.path.join(RESOURCES, "assets/minecraft/atlases/items.json"), {
         "sources": [{
-            "type": "minecraft:paletted_permutations",
-            "palette_key": palette_key,
-            "permutations": permutations,
-            "textures": textures,
+            "type": "minecraft:directory",
+            "source": INLAYS,
+            "prefix": INLAYS + "/",
         }]
     })
 
@@ -560,12 +625,12 @@ def suite_texture(item):
     return decode_png(open(os.path.join(assets, "textures", texture + ".png"), "rb").read())
 
 
-def dress_suite_tools(kind, patterns, permutations, material_palettes, found):
+def dress_suite_tools(kind, layers, colours, material_palettes, found):
     for item, path in found.items():
         namespace, name = item.split(":", 1)
         definition = undress(json.load(open(path)))
         dressed = dress(definition, uses(["%s:item/%s" % (namespace, name)]),
-            lambda leaf: trimmed(leaf, by_pattern(kind, patterns, permutations, material_palettes)))
+            lambda leaf: trimmed(leaf, by_pattern(kind, layers, colours, material_palettes)))
         if dressed == definition:
             sys.exit("%s's item definition never uses %s:item/%s" % (item, namespace, name))
         write_definition(path, dressed)
@@ -627,45 +692,48 @@ def worn(pattern, base):
     return rows
 
 
-def write_shield(patterns, permutations, material_palettes, base):
-    """The overlay sits in a sixteen by thirty-two sprite, a size the items atlas packs
+def write_shield(patterns, colours, material_palettes, base):
+    """Each mask sits in a sixteen by thirty-two sprite, a size the items atlas packs
     without cutting its mipmaps short. Each of the shield's two poses gets its own model,
     taking that pose's place in the hand from vanilla's, and the face is drawn in the
-    shield's own coordinates, which the item definition flips the same way for both."""
+    shield's own coordinates, which the item definition flips the same way for both: one
+    sheet per shade, all in the one plane, each tinted as its shade."""
+    layers = {}
     for pattern in patterns:
-        pixels = [[(0, 0, 0, 0)] * 16 for _ in range(32)]
+        shades = [[None] * 16 for _ in range(32)]
         for y, row in enumerate(worn(pattern, base)):
             for x, px in enumerate(row):
                 if px is not None:
-                    pixels[y + 1][x] = px
-        write_png(os.path.join(ASSETS, "textures", path_of(overlay_texture("shield", pattern)) + ".png"), pixels)
+                    shades[y + 1][x] = base.index(px)
+        layers[pattern] = write_masks("shield", pattern, shades)
 
-    face = {
-        "from": [-SHIELD_WIDTH // 2, -SHIELD_HEIGHT // 2, -2.1],
-        "to": [SHIELD_WIDTH // 2, SHIELD_HEIGHT // 2, -2.1],
-        "faces": {"north": {"uv": [SHIELD_WIDTH, SHIELD_HEIGHT // 2, 0, 0], "texture": "#trim"}},
-    }
+    def face(n, shade):
+        return {
+            "from": [-SHIELD_WIDTH // 2, -SHIELD_HEIGHT // 2, -2.1],
+            "to": [SHIELD_WIDTH // 2, SHIELD_HEIGHT // 2, -2.1],
+            "faces": {"north": {"uv": [SHIELD_WIDTH, SHIELD_HEIGHT // 2, 0, 0],
+                                "texture": "#shade%d" % shade, "tintindex": n}},
+        }
+
     definition = jar_json("assets/minecraft/items/shield.json")
     poses = set()
 
     def wrap(leaf):
         pose = path_of(leaf["base"]).split("/")[-1]
         poses.add((pose, leaf["base"]))
-        return trimmed(leaf, by_pattern(pose, patterns, permutations, material_palettes))
+        return trimmed(leaf, by_pattern(pose, layers, colours, material_palettes))
 
     dressed = dress(definition, lambda node: node.get("type") == "minecraft:special", wrap)
     if not poses:
         sys.exit("the shield's item definition has no special model to trim")
     for pose, parent in sorted(poses):
-        for pattern in patterns:
-            for palette in permutations:
-                write_json(os.path.join(ASSETS, "models", path_of(overlay_model(pose, palette, pattern)) + ".json"), {
-                    "parent": parent,
-                    "textures": {"trim": "%s_%s" % (overlay_texture("shield", pattern), palette)},
-                    "elements": [face],
-                })
+        for pattern, shades in layers.items():
+            write_json(os.path.join(ASSETS, "models", path_of(overlay_model(pose, pattern)) + ".json"), {
+                "parent": parent,
+                "textures": {"shade%d" % shade: mask_texture("shield", pattern, shade) for shade in shades},
+                "elements": [face(n, shade) for n, shade in enumerate(shades)],
+            })
     write_definition(os.path.join(RESOURCES, "assets/minecraft/items/shield.json"), dressed)
-    return [overlay_texture("shield", p) for p in patterns]
 
 
 def write_lang(patterns):
@@ -723,14 +791,17 @@ if __name__ == "__main__":
     ordered = sorted(patterns)
     palette_key, permutations = trim_permutations()
     base = decode_png(jar_read("assets/minecraft/textures/palettes/%s.png" % path_of(palette_key)))[0]
+    colours = palette_colours(permutations)
     material_palettes = materials()
+    missing = sorted(set(material_palettes.values()) - set(colours))
+    if missing:
+        sys.exit("no trim palette for %s" % ", ".join(missing))
 
-    clear(os.path.join(ASSETS, "textures/trims"), os.path.join(ASSETS, "models/item/trim"),
+    clear(os.path.join(ASSETS, "textures/trim_inlays"), os.path.join(ASSETS, "models/item/trim"),
           os.path.join(DATA, "recipe"), os.path.join(RESOURCES, "assets/minecraft/items"),
           os.path.join(ASSETS, "lang"), os.path.join(RESOURCES, "assets/minecraft/textures/trims"),
           os.path.join(DATA, "tags"))
 
-    textures = []
     all_tools = []
     suite_ids = []
     for kind in KINDS:
@@ -740,18 +811,17 @@ if __name__ == "__main__":
         silhouettes.update({item: [suite_texture(item)] for item in found})
         drawings = inlays(kind, ordered)
         check_fits(kind, drawings, silhouettes)
-        write_overlays(kind, drawings, base)
-        write_models(kind, ordered, permutations, tool_ids)
-        write_item_definitions(kind, ordered, permutations, material_palettes, tool_ids)
-        dress_suite_tools(kind, ordered, permutations, material_palettes, found)
+        layers = write_overlays(kind, drawings)
+        write_models(kind, layers, tool_ids)
+        write_item_definitions(kind, layers, colours, material_palettes, tool_ids)
+        dress_suite_tools(kind, layers, colours, material_palettes, found)
         suite_ids += list(found)
-        textures += [overlay_texture(kind, p) for p in ordered]
         all_tools += tool_ids
 
-    textures += write_shield(ordered, permutations, material_palettes, base)
+    write_shield(ordered, colours, material_palettes, base)
     all_tools.append(SHIELD)
 
-    write_atlas(textures, palette_key, permutations)
+    write_atlas()
     write_data(patterns, all_tools, suite_ids)
     dress_suite_armor(material_palettes)
     write_wings(ordered, base)

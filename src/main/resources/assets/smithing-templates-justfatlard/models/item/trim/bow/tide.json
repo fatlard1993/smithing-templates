@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "smithing-templates-justfatlard:trim_inlays/bow/tide_1",
+    "layer1": "smithing-templates-justfatlard:trim_inlays/bow/tide_2"
+  }
+}

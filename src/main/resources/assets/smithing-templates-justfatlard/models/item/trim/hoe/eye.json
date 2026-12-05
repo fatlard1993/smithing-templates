@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "smithing-templates-justfatlard:trim_inlays/hoe/eye_1",
+    "layer1": "smithing-templates-justfatlard:trim_inlays/hoe/eye_6"
+  }
+}
