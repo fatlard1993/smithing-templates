@@ -4,6 +4,10 @@
     "A trimmed tool shows its pattern as an inlay in the colour of the material. A trim makes what it is on last longer, and a gold one keeps piglins calm."
   ],
   "versions": {
+    "1.0.7": [
+      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
+      "A mod menu icon: a netherite sword in gold, a diamond pickaxe in redstone and a bow in amethyst, trimmed, hung upright on a stone brick wall."
+    ],
     "1.0.6": [
       "Emerald and quartz spears take trims, with Emerald Tools and Quartz Tools 2.3.0 or newer."
     ],
