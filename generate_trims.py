@@ -228,6 +228,16 @@ def write_json(path, value):
         f.write("\n")
 
 
+def write_definition(path, value):
+    """An item definition, without indentation. A trimmed tool's runs to hundreds of
+    cases, and Pandorical holds every byte of it in memory on the server and on each
+    client for as long as they are connected, so the spaces would cost what they weigh."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(value, f, separators=(",", ":"))
+        f.write("\n")
+
+
 def path_of(identifier):
     return identifier.split(":", 1)[-1]
 
@@ -481,7 +491,7 @@ def write_item_definitions(kind, patterns, permutations, material_palettes, tool
             sys.exit("%s's item definition never uses %s" % (tool, ", ".join(sorted(missing))))
         dressed = dress(definition, uses(flat_models(tool)),
             lambda leaf: trimmed(leaf, by_pattern(kind, patterns, permutations, material_palettes, darker)))
-        write_json(os.path.join(RESOURCES, "assets/minecraft/items/%s.json" % name), dressed)
+        write_definition(os.path.join(RESOURCES, "assets/minecraft/items/%s.json" % name), dressed)
 
 
 def write_atlas(textures, palette_key, permutations):
@@ -558,7 +568,7 @@ def dress_suite_tools(kind, patterns, permutations, material_palettes, found):
             lambda leaf: trimmed(leaf, by_pattern(kind, patterns, permutations, material_palettes)))
         if dressed == definition:
             sys.exit("%s's item definition never uses %s:item/%s" % (item, namespace, name))
-        write_json(path, dressed)
+        write_definition(path, dressed)
 
 
 def dress_suite_armor(material_palettes):
@@ -654,7 +664,7 @@ def write_shield(patterns, permutations, material_palettes, base):
                     "textures": {"trim": "%s_%s" % (overlay_texture("shield", pattern), palette)},
                     "elements": [face],
                 })
-    write_json(os.path.join(RESOURCES, "assets/minecraft/items/shield.json"), dressed)
+    write_definition(os.path.join(RESOURCES, "assets/minecraft/items/shield.json"), dressed)
     return [overlay_texture("shield", p) for p in patterns]
 
 
