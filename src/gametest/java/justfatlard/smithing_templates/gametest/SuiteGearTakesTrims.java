@@ -29,7 +29,8 @@ import java.util.List;
 
 /**
  * The suite's own gear takes trims too: an emerald sword and an emerald helmet go in the smithing
- * table's base slot, and a pack of trimmed emerald and quartz gear is photographed.
+ * table's base slot, and a pack of trimmed emerald and quartz gear is photographed (with
+ * {@code -Ppictures}; without, the pack is filled and not shown).
  *
  * <p>Those mods are not this one's dependencies, so this runs only when they are in the game's
  * {@code mods} folder, and passes without them.
@@ -88,6 +89,9 @@ public final class SuiteGearTakesTrims implements FabricClientGameTest {
 					pack.setItem(i, stack);
 				}
 			});
+			// The pack is filled either way, since filling it looks up every piece of the suite's gear;
+			// opening it to be photographed is for a pictures run.
+			if (!Pictures.wanted()) return;
 			context.waitFor(client -> client.gui.screen() == null);
 			context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
 			context.waitTicks(10);

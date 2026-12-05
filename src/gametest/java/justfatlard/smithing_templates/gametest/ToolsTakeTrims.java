@@ -106,82 +106,87 @@ public final class ToolsTakeTrims implements FabricClientGameTest {
 				check(PiglinAi.isWearingSafeArmor(player), "a gold trim did not placate piglins");
 				player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
 			});
-			context.waitTicks(5);
-			Pictures.shootScreen(context, connection, "smithing-table");
+			// The worn elytra's trim is drawn from a texture of its own, which has to reach the client
+			// whether or not anything is photographed.
+			context.runOnClient(client -> check(client.getResourceManager().getResource(
+					Identifier.withDefaultNamespace("textures/trims/entity/wings/silence.png")).isPresent(),
+				"the worn elytra's trim texture never reached the client"));
 
-			// Every pattern twice over, across the kinds of tool and the materials, so one picture
-			// shows most of the art and every palette.
-			server.runCommand("gamemode survival @a");
-			server.runOnServer(s -> {
-				var player = connection.getServerPlayer();
-				player.closeContainer();
-				List<Holder.Reference<TrimPattern>> patterns = s.registryAccess()
-					.lookupOrThrow(Registries.TRIM_PATTERN).listElements().toList();
-				List<Holder.Reference<TrimMaterial>> materials = s.registryAccess()
-					.lookupOrThrow(Registries.TRIM_MATERIAL).listElements().toList();
-				Item[] tools = {Items.IRON_SWORD, Items.DIAMOND_PICKAXE, Items.GOLDEN_AXE, Items.NETHERITE_SHOVEL,
-					Items.COPPER_HOE, Items.IRON_SPEAR, Items.GOLDEN_SWORD, Items.NETHERITE_PICKAXE, Items.IRON_AXE,
-					Items.DIAMOND_SHOVEL, Items.GOLDEN_HOE, Items.DIAMOND_SPEAR, Items.COPPER_SWORD, Items.BOW,
-					Items.CROSSBOW, Items.MACE, Items.ELYTRA, Items.SHIELD};
-				var pack = player.getInventory();
-				for (int i = 0; i < 36; i++) {
-					ItemStack tool = new ItemStack(tools[i % tools.length]);
-					tool.set(DataComponents.TRIM,
-						new ArmorTrim(materials.get(i % materials.size()), patterns.get(i % patterns.size())));
-					pack.setItem(i, tool);
-				}
-			});
-			context.waitFor(client -> client.gui.screen() == null);
-			context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
-			context.waitTicks(10);
-			Pictures.shootScreen(context, connection, "trimmed-tools");
+			// The pictures, with -Ppictures: everything above is the test, and nothing below them reads
+			// anything they set up.
+			if (Pictures.wanted()) {
+				context.waitTicks(5);
+				Pictures.shootScreen(context, connection, "smithing-table");
 
-			// The worn elytra, from behind, where its trim is drawn from a texture of its own.
-			context.setScreen(() -> null);
-			server.runOnServer(s -> {
-				ItemStack elytra = new ItemStack(Items.ELYTRA);
-				elytra.set(DataComponents.TRIM, new ArmorTrim(
-					s.registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL).getOrThrow(TrimMaterials.GOLD),
-					s.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).getOrThrow(TrimPatterns.SILENCE)));
-				connection.getServerPlayer().setItemSlot(EquipmentSlot.CHEST, elytra);
-			});
-			context.runOnClient(client -> {
-				check(client.getResourceManager().getResource(
-						Identifier.withDefaultNamespace("textures/trims/entity/wings/silence.png")).isPresent(),
-					"the worn elytra's trim texture never reached the client");
-				client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-			});
-			Pictures.shoot(context, connection, "trimmed-elytra");
+				// Every pattern twice over, across the kinds of tool and the materials, so one picture
+				// shows most of the art and every palette.
+				server.runCommand("gamemode survival @a");
+				server.runOnServer(s -> {
+					var player = connection.getServerPlayer();
+					player.closeContainer();
+					List<Holder.Reference<TrimPattern>> patterns = s.registryAccess()
+						.lookupOrThrow(Registries.TRIM_PATTERN).listElements().toList();
+					List<Holder.Reference<TrimMaterial>> materials = s.registryAccess()
+						.lookupOrThrow(Registries.TRIM_MATERIAL).listElements().toList();
+					Item[] tools = {Items.IRON_SWORD, Items.DIAMOND_PICKAXE, Items.GOLDEN_AXE, Items.NETHERITE_SHOVEL,
+						Items.COPPER_HOE, Items.IRON_SPEAR, Items.GOLDEN_SWORD, Items.NETHERITE_PICKAXE, Items.IRON_AXE,
+						Items.DIAMOND_SHOVEL, Items.GOLDEN_HOE, Items.DIAMOND_SPEAR, Items.COPPER_SWORD, Items.BOW,
+						Items.CROSSBOW, Items.MACE, Items.ELYTRA, Items.SHIELD};
+					var pack = player.getInventory();
+					for (int i = 0; i < 36; i++) {
+						ItemStack tool = new ItemStack(tools[i % tools.length]);
+						tool.set(DataComponents.TRIM,
+							new ArmorTrim(materials.get(i % materials.size()), patterns.get(i % patterns.size())));
+						pack.setItem(i, tool);
+					}
+				});
+				context.waitFor(client -> client.gui.screen() == null);
+				context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+				context.waitTicks(10);
+				Pictures.shootScreen(context, connection, "trimmed-tools");
 
-			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+				// The worn elytra, from behind, where its trim is drawn from a texture of its own.
+				context.setScreen(() -> null);
+				server.runOnServer(s -> {
+					ItemStack elytra = new ItemStack(Items.ELYTRA);
+					elytra.set(DataComponents.TRIM, new ArmorTrim(
+						s.registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL).getOrThrow(TrimMaterials.GOLD),
+						s.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).getOrThrow(TrimPatterns.SILENCE)));
+					connection.getServerPlayer().setItemSlot(EquipmentSlot.CHEST, elytra);
+				});
+				context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+				Pictures.shoot(context, connection, "trimmed-elytra");
 
-			// Three trimmed shields in frames on a wall, faced square on, where the whole of each
-			// face shows.
-			BlockPos wall = table.above(4);
-			server.runOnServer(s -> {
-				var level = s.overworld();
-				var materials = s.registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL);
-				var patterns = s.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN);
-				List<ArmorTrim> trims = List.of(
-					new ArmorTrim(materials.getOrThrow(TrimMaterials.GOLD), patterns.getOrThrow(TrimPatterns.WARD)),
-					new ArmorTrim(materials.getOrThrow(TrimMaterials.DIAMOND), patterns.getOrThrow(TrimPatterns.VEX)),
-					new ArmorTrim(materials.getOrThrow(TrimMaterials.AMETHYST), patterns.getOrThrow(TrimPatterns.SILENCE)));
-				for (int i = 0; i < trims.size(); i++) {
-					BlockPos at = wall.east(i - 1);
-					level.setBlockAndUpdate(at.south(), Blocks.SPRUCE_PLANKS.defaultBlockState());
-					ItemStack shield = new ItemStack(Items.SHIELD);
-					shield.set(DataComponents.TRIM, trims.get(i));
-					ItemFrame frame = new ItemFrame(level, at, Direction.NORTH);
-					frame.setItem(shield);
-					level.addFreshEntity(frame);
-				}
-			});
-			server.runCommand("gamemode spectator @a");
-			Pictures.look(server, Vec3.atCenterOf(wall).add(0, -1.62, -1.5), Vec3.atCenterOf(wall));
-			Pictures.shoot(context, connection, "trimmed-shields");
+				context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+
+				// Three trimmed shields in frames on a wall, faced square on, where the whole of each
+				// face shows.
+				BlockPos wall = table.above(4);
+				server.runOnServer(s -> {
+					var level = s.overworld();
+					var materials = s.registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL);
+					var patterns = s.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN);
+					List<ArmorTrim> trims = List.of(
+						new ArmorTrim(materials.getOrThrow(TrimMaterials.GOLD), patterns.getOrThrow(TrimPatterns.WARD)),
+						new ArmorTrim(materials.getOrThrow(TrimMaterials.DIAMOND), patterns.getOrThrow(TrimPatterns.VEX)),
+						new ArmorTrim(materials.getOrThrow(TrimMaterials.AMETHYST), patterns.getOrThrow(TrimPatterns.SILENCE)));
+					for (int i = 0; i < trims.size(); i++) {
+						BlockPos at = wall.east(i - 1);
+						level.setBlockAndUpdate(at.south(), Blocks.SPRUCE_PLANKS.defaultBlockState());
+						ItemStack shield = new ItemStack(Items.SHIELD);
+						shield.set(DataComponents.TRIM, trims.get(i));
+						ItemFrame frame = new ItemFrame(level, at, Direction.NORTH);
+						frame.setItem(shield);
+						level.addFreshEntity(frame);
+					}
+				});
+				server.runCommand("gamemode spectator @a");
+				Pictures.look(server, Vec3.atCenterOf(wall).add(0, -1.62, -1.5), Vec3.atCenterOf(wall));
+				Pictures.shoot(context, connection, "trimmed-shields");
+			}
 
 			// Which of two lang files wins comes down to the order namespaces load in, so it is
-			// checked last, after the pictures, rather than assumed.
+			// checked rather than assumed.
 			context.runOnClient(client -> {
 				String name = I18n.get("trim_pattern.minecraft.silence");
 				check(name.equals("Silence Trim"), "the template still reads " + name);
