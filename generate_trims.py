@@ -678,37 +678,6 @@ def write_lang(patterns):
     write_json(os.path.join(RESOURCES, "assets/minecraft/lang/en_us.json"), lang)
 
 
-def write_icon(base):
-    """A shield's face in gold Silence, with a diamond-trimmed netherite sword across it,
-    over the smithing table they were made at. Everything at one texel size, so the
-    canvas is two table tops square: room for the whole plate and its rim."""
-    size = 32
-    gold = decode_png(jar_read("assets/minecraft/textures/palettes/trim/gold.png"))[0]
-    diamond = decode_png(jar_read("assets/minecraft/textures/palettes/trim/diamond.png"))[0]
-    table = decode_png(jar_read("assets/minecraft/textures/block/smithing_table_top.png"))
-    plate = decode_png(jar_read("assets/minecraft/textures/entity/shield/shield_base_nopattern.png"))
-    sword = decode_png(jar_read("assets/minecraft/textures/item/netherite_sword.png"))
-    icon = [[table[y % 16][x % 16] for x in range(size)] for y in range(size)]
-
-    def put(x, y, px):
-        if px[3]:
-            icon[y][x] = px
-
-    # The plate's front face and rim, where the entity texture keeps them.
-    for y in range(SHIELD_HEIGHT + 2):
-        for x in range(SHIELD_WIDTH + 2):
-            put(4 + x, 4 + y, plate[y][x])
-    for y, row in enumerate(worn("minecraft:silence", base)):
-        for x, px in enumerate(row):
-            if px is not None:
-                put(5 + x, 6 + y, gold[base.index(px)])
-    for y, line in enumerate(read_art("sword")["silence"]):
-        for x, c in enumerate(line):
-            put(14 + x, 13 + y, diamond[SHADES[c]] if c != "." else sword[y][x])
-    icon = [[px for px in line for _ in range(4)] for line in icon for _ in range(4)]
-    write_png(os.path.join(ASSETS, "icon.png"), icon)
-
-
 def write_wings(patterns, base):
     """The trim on a worn elytra. The game looks for it where it looks for an armor
     trim, under the wings layer's name, and recolours it per material the same way:
@@ -777,4 +746,3 @@ if __name__ == "__main__":
     dress_suite_armor(material_palettes)
     write_wings(ordered, base)
     write_lang(patterns)
-    write_icon(base)
