@@ -73,10 +73,33 @@ apply from: file("../pandorical/gametest.gradle")
 
 // -Psuite: the suite's emerald and quartz gear in the test game too, from each mod's last build,
 // so SuiteGearTakesTrims has something to trim. Without it that test passes having done nothing.
+//
+// Each jar is the one its mod's gradle.properties declares, not a glob over build/libs: Gradle never
+// clears that folder, so a glob loads every old version left there beside the new one, and the test
+// game gets the same mod twice or trims the gear an old build made. Asked for by name, a sibling that
+// is missing or unbuilt stops the build, since -Psuite was asked for to test exactly these.
+//
+// The paths are assembled, not written out whole, on purpose: the nightly release clones every
+// sibling whose ../<mod>/gradle.properties a build file names, and this is an opt-in test run.
 if (project.hasProperty("suite")) {
 	dependencies {
 		["emerald-tools", "quartz-tools", "emerald-armor", "quartz-armor"].each { mod ->
-			gametestRuntimeOnly fileTree(dir: file("../${mod}/build/libs"), include: "${mod}-justfatlard-*.jar", exclude: "*-sources.jar")
+			def properties = file("../${mod}/gradle.properties")
+			if (!properties.exists()) {
+				throw new GradleException("-Psuite tests ${mod}'s gear, and ../${mod} is not checked out beside this mod." +
+					" Clone github.com/fatlard1993/${mod} next to this one, or run without -Psuite.")
+			}
+			def props = new Properties()
+			properties.withInputStream { props.load(it) }
+			// Named by mod_id or archives_base_name, whichever the mod sets its jar's name from.
+			def jarName = props.getProperty("mod_id") ?: props.getProperty("archives_base_name")
+			def version = props.getProperty("mod_version")?.trim()
+			def jar = file("../${mod}/build/libs/${jarName?.trim()}-${version}.jar")
+			if (!jar.exists()) {
+				throw new GradleException("-Psuite loads ${jar.name}: run `mc-build ${mod}`" +
+					" (or ./gradlew build in ../${mod}) first.")
+			}
+			gametestRuntimeOnly files(jar)
 		}
 	}
 }
