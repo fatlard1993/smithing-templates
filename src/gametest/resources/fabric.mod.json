@@ -11,7 +11,8 @@
 			"justfatlard.smithing_templates.gametest.SmokeTest",
 			"justfatlard.smithing_templates.gametest.ToolsTakeTrims",
 			"justfatlard.smithing_templates.gametest.SuiteGearTakesTrims",
-			"justfatlard.smithing_templates.gametest.TrimTints"
+			"justfatlard.smithing_templates.gametest.TrimTints",
+			"justfatlard.smithing_templates.gametest.TrimLook"
 		]
 	},
 	"depends": {
