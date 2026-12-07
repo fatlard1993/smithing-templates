@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Smith", "disguise": "minecraft:villager" },
     "name": "Smithing Templates",
     "icon": "minecraft:silence_armor_trim_smithing_template",
     "about": [
