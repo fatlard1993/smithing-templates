@@ -4,6 +4,9 @@
     "A trimmed tool shows its pattern as an inlay in the colour of the material. A trim makes what it is on last longer, and a gold one keeps piglins calm."
   ],
   "versions": {
+    "1.0.9": [
+      "The demo's guide is Smith as a villager, where npcd is installed."
+    ],
     "1.0.8": [
       "The item definitions that draw trims on tools are written without indentation, about half the bytes the server and every client keep in memory for them.",
       "A trim on a tool is one model per tool and pattern, tinted with its material's colours as it is drawn, rather than one per material: the same pixels, and the game bakes 216 trim models where it baked 2,916.",
