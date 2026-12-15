@@ -9,7 +9,7 @@
       "Runs on Minecraft 26.4."
     ],
     "1.0.9": [
-      "The demo's guide is Smith as a villager, where npcd is installed."
+      "Smith, a villager, meets you in its demo."
     ],
     "1.0.8": [
       "The item definitions that draw trims on tools are written without indentation, about half the bytes the server and every client keep in memory for them.",
