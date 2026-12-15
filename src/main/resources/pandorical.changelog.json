@@ -6,7 +6,7 @@
   "group": "Storage and crafting",
   "versions": {
     "1.0.10": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+      "Runs on Minecraft 26.4."
     ],
     "1.0.9": [
       "The demo's guide is Smith as a villager, where npcd is installed."
@@ -15,18 +15,13 @@
       "The item definitions that draw trims on tools are written without indentation, about half the bytes the server and every client keep in memory for them.",
       "A trim on a tool is one model per tool and pattern, tinted with its material's colours as it is drawn, rather than one per material: the same pixels, and the game bakes 216 trim models where it baked 2,916.",
       "Emerald and Quartz Tools from before the tinted trims (2.3.1 and older) are refused beside it, since their trimmed item definitions name models it no longer ships.",
-      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "A -Psuite test run loads the emerald and quartz gear each mod declares, not every old jar left in its build folder."
     ],
     "1.0.7": [
-      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
       "A mod menu icon: a netherite sword in gold, a diamond pickaxe in redstone and a bow in amethyst, trimmed, hung upright on a stone brick wall."
     ],
     "1.0.6": [
       "Emerald and quartz spears take trims, with Emerald Tools and Quartz Tools 2.3.0 or newer."
-    ],
-    "1.0.5": [
-      "Describes itself in one short line of what it adds."
     ],
     "1.0.3": [
       "Bows, crossbows and the mace take every pattern. A bow keeps its trim through the whole draw and a crossbow while loaded, and the inlay never covers the string or the arrow.",
