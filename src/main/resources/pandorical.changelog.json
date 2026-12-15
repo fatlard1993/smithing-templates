@@ -3,6 +3,7 @@
     "The armor trim templates trim tools too: template, tool and material in the smithing table, the same three slots armor goes in.",
     "A trimmed tool shows its pattern as an inlay in the colour of the material. A trim makes what it is on last longer, and a gold one keeps piglins calm."
   ],
+  "group": "Storage and crafting",
   "versions": {
     "1.0.10": [
       "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."

@@ -1,6 +1,6 @@
 # Smithing Templates
 
-A Fabric mod that lets the armor trim templates trim tools, bows, maces, elytra and shields too.
+The armor trim templates trim tools, bows, maces, elytra and shields too.
 
 ![A pack of tools, elytra and shields, each in a different trim material](screenshots/trimmed-tools.png)
 
@@ -12,8 +12,7 @@ A Fabric mod that lets the armor trim templates trim tools, bows, maces, elytra 
 - **The suite's gear too**: Emerald Tools and Quartz Tools take every pattern when they are installed, drawn on them the same as on vanilla's. Emerald Armor and Quartz Armor take armor trims and show them on their icons.
 - **Elytra too, in flight**: an elytra takes every pattern as well. Its icon shows the trim as an armor icon does, and the wings you wear show the pattern itself, vanilla's own worn trim for it: the helmet's band and the chestplate's emblem. A broken elytra's torn icon shows no trim; the wings still do.
 - **Shields too, on the face**: a shield takes every pattern across the front of its plate, vanilla's own worn trim for it, the helmet's band over the chestplate's emblem, shown on the icon and on the shield itself whether carried or raised to block, by you or anyone holding it. It sits over any banner pattern the shield already has.
-- **Every pattern its own inlay**: a tool's icon shows which pattern it carries, a small inlay of the material on the head in that pattern's own motif, fitted to each kind of tool: Bolt is a lightning stroke down a sword's blade, Eye an eye at its base, Rib bars across it. Shields and worn elytra, where there is room, show vanilla's own worn pattern.
-- **In the material's colour**: every trim material colours the inlay the way it colours armor, and a tool in a trim of its own metal takes the darker shade, as iron trim on iron armor does.
+- **Every pattern its own inlay, in the material's colour**: a tool's icon shows which pattern it carries, a small inlay of the material on the head in that pattern's own motif, fitted to each kind of tool: Bolt is a lightning stroke down a sword's blade, Eye an eye at its base, Rib bars across it. Shields and worn elytra, where there is room, show vanilla's own worn pattern. Every trim material colours the inlay the way it colours armor, and a tool in a trim of its own metal takes the darker shade, as iron trim on iron armor does.
 - **Shown where the tool is**: in the inventory, in the hand, on the ground, in an item frame, and on the smithing table's preview. A spear held in the hand switches to vanilla's larger in-hand model, which carries no trim yet.
 - **A trim strengthens what it is on**: any trimmed piece, armor or tool, lasts a quarter longer than a plain one. Trimming it again in another pattern or material swaps the look; it does not add a second quarter.
 - **Gold trim placates piglins**: a piglin leaves you alone if any armor you wear, an elytra included, has a gold trim, just as it does if you wear a piece made of gold. A gold-trimmed tool in your hand does not count, the same as vanilla's gold rule.
@@ -27,16 +26,18 @@ A Fabric mod that lets the armor trim templates trim tools, bows, maces, elytra 
 
 ![Emerald and quartz tools and armor from the suite, trimmed](screenshots/trimmed-suite-gear.png)
 
-## Pandorical
+## For server owners
+
+### Pandorical
 
 Smithing Templates runs server-side, and Pandorical is required: the server will not load this mod without it. Trimming, the extra durability and the piglins are all decided on the server, so they hold for every player. The trim's art and the templates' wording reach clients through Pandorical's content sync.
 
 **The Pandorical mod must be installed client-side** to see the trim on the tool. Without it a trimmed tool looks like a plain one, and its tooltip still names the pattern and material.
 
-## Development
+### Development
 
 Installing and the art pipeline are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
