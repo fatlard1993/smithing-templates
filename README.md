@@ -34,6 +34,10 @@ Smithing Templates runs server-side, and Pandorical is required: the server will
 
 **The Pandorical mod must be installed client-side** to see the trim on the tool. Without it a trimmed tool looks like a plain one, and its tooltip still names the pattern and material.
 
+### Mods that do the same job
+
+Trimmable Tools and Goat's Tool Trims trim tools, and Elytra Trims trims elytra, as this does. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+
 ### Development
 
 Installing and the art pipeline are in [DEVELOPMENT.md](DEVELOPMENT.md).

@@ -28,6 +28,11 @@
     "java": ">=25",
     "pandorical": ">=15.24.0"
   },
+  "conflicts": {
+    "trimmable_tools": "*",
+    "goats_tool_trims": "*",
+    "elytratrims": "*"
+  },
   "breaks": {
     "emerald-tools-justfatlard": "<=2.3.1",
     "quartz-tools-justfatlard": "<=2.3.1"
