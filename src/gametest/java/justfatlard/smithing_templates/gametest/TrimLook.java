@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
@@ -22,13 +23,14 @@ import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.item.equipment.trim.TrimPatterns;
 import net.minecraft.world.phys.Vec3;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Pictures of trimmed tools, to set one version's trims beside another's: a pack of them in the
  * inventory, and the same tools large on display in the world, where a shade that is off shows.
- * With {@code -Ppictures} only.
+ * With {@code -Ppictures} only, into {@code build/run/clientGameTest/screenshots/} and nowhere else.
  */
 public final class TrimLook implements FabricClientGameTest {
 	private static final long SEED = 20261021L;
@@ -73,14 +75,23 @@ public final class TrimLook implements FabricClientGameTest {
 					MATERIALS.get(n % MATERIALS.size()).identifier(), PATTERNS.get(n / 9 % PATTERNS.size()).identifier()));
 			}
 			Pictures.look(server, Vec3.atCenterOf(at).add(0, -1.62, 4.5), Vec3.atCenterOf(at));
-			Pictures.shoot(context, connection, "trim-look-world");
+			System.out.println("[smithing-templates test] picture " + take(context, connection, "trim-look-world").toAbsolutePath());
 
 			// Small, as most players meet them: the inventory.
 			server.runCommand("gamemode survival @a");
 			Pictures.carry(server, connection, kit.toArray(ItemStack[]::new));
 			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 			context.waitTicks(10);
-			Pictures.shootScreen(context, connection, "trim-look-inventory");
+			// The whole window: Pictures.shootScreen, which crops to the panel, would copy it into screenshots/.
+			System.out.println("[smithing-templates test] picture " + take(context, connection, "trim-look-inventory").toAbsolutePath());
 		}
+	}
+
+	/** Settled and taken, but left in the run folder: these are for looking over a change, not for the readme. */
+	private static Path take(ClientGameTestContext context, TestServerConnection connection, String name) {
+		Pictures.settle(context, connection);
+		context.runOnClient(client -> client.gui.hud.getChat().clearMessages(false));
+		context.waitTick();
+		return context.takeScreenshot(TestScreenshotOptions.of(name).withSize(Pictures.WIDTH, Pictures.HEIGHT).disableCounterPrefix());
 	}
 }
