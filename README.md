@@ -20,9 +20,9 @@ The armor trim templates trim tools, bows, maces, elytra and shields too.
 - **Gold trim placates piglins**: a piglin leaves you alone if any armor you wear, an elytra included, has a gold trim, just as it does if you wear a piece made of gold. A gold-trimmed tool in your hand does not count, the same as vanilla's gold rule.
 - **Templates that say so**: the patterns drop "Armor" from their names (Sentry Trim, not Sentry Armor Trim), each template lists tools, weapons, elytra and shields beside armor, and the empty base slot asks for armor, a tool, a weapon, an elytra or a shield.
 
-![Three shields in item frames, in amethyst Silence, diamond Vex and gold Ward](screenshots/trimmed-shields.png)
+![Three shields in item frames, in amethyst Silence, diamond Vex and gold Ward](screenshots/trimmed-shields.jpg)
 
-![An elytra in gold Silence, worn, seen from behind](screenshots/trimmed-elytra.png)
+![An elytra in gold Silence, worn, seen from behind](screenshots/trimmed-elytra.jpg)
 
 ![A netherite sword trimmed in gold Silence at the smithing table](screenshots/smithing-table.png)
 
