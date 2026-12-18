@@ -1,5 +1,7 @@
 # Smithing Templates
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/smithing-templates"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 The armor trim templates trim tools, bows, maces, elytra and shields too.
 
 ![A pack of tools, elytra and shields, each in a different trim material](screenshots/trimmed-tools.png)
