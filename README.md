@@ -26,7 +26,7 @@ The armor trim templates trim tools, bows, maces, elytra and shields too.
 
 Smithing Templates runs server-side, and needs [Fabric API](https://modrinth.com/mod/fabric-api) and [Pandorical](https://github.com/fatlard1993/pandorical) there: the server will not load this mod without them. Trimming, the extra durability and the piglins are all decided on the server, so they hold for every player. The trim's art and the templates' wording reach clients through Pandorical's content sync.
 
-**The Pandorical mod must be installed client-side** to see the trim on the tool. Without it a trimmed tool looks like a plain one, and its tooltip still names the pattern and material.
+Players need Pandorical on their own game as well: a server running it turns away a Java game without it. It draws the trim on the tool; the tooltip names the pattern and material.
 
 ### Mods that do the same job
 
